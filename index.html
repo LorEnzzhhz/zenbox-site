@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Zenbox — The free-model AI studio</title>
-<meta name="description" content="Zenbox is a free-model AI studio: chat, code, generate images and videos, run a real Linux sandbox, and research the web — all with one free API key." />
+<meta name="description" content="Zenbox is a free-model AI studio: chat, code, generate images and videos, run a real Linux sandbox, and research the web — powered by one free OpenCode Zen key, with optional free keys for OpenRouter, NVIDIA, ElevenLabs and Hugging Face." />
 <style>
   :root {
     --bg: #06060a;
@@ -16,6 +16,8 @@
     --green: #4ade80;
     --cyan: #22d3ee;
     --pink: #e879f9;
+    --amber: #fbbf24;
+    --violet: #a78bfa;
     --mono: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
   }
@@ -123,15 +125,45 @@
   .lead { color: var(--muted); margin-top: 12px; max-width: 560px; }
 
   .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 44px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 44px; }
   .card {
     border: 1px solid var(--line); border-radius: 14px; padding: 24px;
     background: var(--panel); transition: border-color 0.2s ease, transform 0.2s ease;
+    display: flex; flex-direction: column;
   }
   .card:hover { border-color: rgba(74,222,128,0.35); transform: translateY(-3px); }
   .card .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; margin-bottom: 16px;
     background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); }
   .card h3 { font-size: 16px; font-weight: 700; }
-  .card p { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+  .card p { color: var(--muted); font-size: 13.5px; margin-top: 8px; flex: 1; }
+  .card .key { font-family: var(--mono); font-size: 11px; color: var(--cyan); margin-top: 14px; }
+  .card .link {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--green);
+  }
+  .card .link:hover { text-decoration: underline; }
+
+  /* key cards — accent per provider */
+  .card.or { border-color: rgba(167,139,250,0.2); }
+  .card.or:hover { border-color: rgba(167,139,250,0.5); }
+  .card.or .ic { background: rgba(167,139,250,0.12); border-color: rgba(167,139,250,0.35); }
+  .card.or .key { color: var(--violet); }
+  .card.or .link { color: var(--violet); }
+  .card.nv { border-color: rgba(34,211,238,0.2); }
+  .card.nv:hover { border-color: rgba(34,211,238,0.5); }
+  .card.nv .ic { background: rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.35); }
+  .card.nv .key { color: var(--cyan); }
+  .card.nv .link { color: var(--cyan); }
+  .card.ela { border-color: rgba(251,191,36,0.2); }
+  .card.ela:hover { border-color: rgba(251,191,36,0.5); }
+  .card.ela .ic { background: rgba(251,191,36,0.12); border-color: rgba(251,191,36,0.35); }
+  .card.ela .key { color: var(--amber); }
+  .card.ela .link { color: var(--amber); }
+  .card.hf { border-color: rgba(232,121,249,0.2); }
+  .card.hf:hover { border-color: rgba(232,121,249,0.5); }
+  .card.hf .ic { background: rgba(232,121,249,0.12); border-color: rgba(232,121,249,0.35); }
+  .card.hf .key { color: var(--pink); }
+  .card.hf .link { color: var(--pink); }
 
   /* ---- tiers ---- */
   .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 44px; }
@@ -161,6 +193,9 @@
 
   footer { border-top: 1px solid var(--line); padding: 40px 0 60px; text-align: center; color: var(--muted); font-size: 13px; }
   footer .logo { justify-content: center; margin-bottom: 12px; color: var(--text); }
+  footer .foot-links { display: flex; justify-content: center; gap: 22px; margin-bottom: 14px; font-size: 12.5px; flex-wrap: wrap; }
+  footer .foot-links a { color: var(--muted); }
+  footer .foot-links a:hover { color: var(--text); }
 
   @media (max-width: 720px) { header.hero { padding: 70px 0 50px; } section { padding: 56px 0; } }
 
@@ -178,8 +213,9 @@
     <a class="logo" href="#"><span class="logo-mark">Z</span>ZENBOX</a>
     <div class="nav-links">
       <a href="#features">Features</a>
-      <a href="#tiers">Performance tiers</a>
+      <a href="#tiers">Tiers</a>
       <a href="#models">Models</a>
+      <a href="#keys">All free keys</a>
       <a href="#labs">AI Labs</a>
     </div>
     <a class="nav-cta" href="https://opencode.ai/auth" target="_blank" rel="noopener">Get API key</a>
@@ -188,12 +224,12 @@
 
 <header class="hero reveal in">
   <div class="container">
-    <span class="badge"><span class="dot"></span> 100% free models · no credits · token access</span>
+    <span class="badge"><span class="dot"></span> 100% free models · no credits · one key powers it all</span>
     <h1>Every free AI model.<br /><span class="grad">One studio. One key.</span></h1>
     <p class="sub">Zenbox fuses chat, code, writing, image &amp; video generation, deep research, and a real Linux sandbox into a single app — powered by free models, including the biggest free context window in the world.</p>
     <div class="hero-ctas">
       <a class="btn btn-primary" href="https://opencode.ai/auth" target="_blank" rel="noopener">Get your free API key →</a>
-      <a class="btn btn-ghost" href="#features">Explore the studio</a>
+      <a class="btn btn-ghost" href="#keys">See all free keys</a>
     </div>
 
     <div class="terminal">
@@ -220,7 +256,7 @@
       <div class="card"><div class="ic">🐚</div><h3>Real Linux sandbox</h3><p>A working terminal with Chrome, Alpine and Debian 12, file system, and the ability to boot a real Linux kernel right in the app.</p></div>
       <div class="card"><div class="ic">🖼️</div><h3>AI Labs</h3><p>Free text-to-image, text-to-video, and image-to-video. The AI can generate visuals itself, mid-conversation, on request.</p></div>
       <div class="card"><div class="ic">🌐</div><h3>AI browser</h3><p>A real Chrome browser with search and reader view — current info, docs, and any site, right inside Zenbox.</p></div>
-      <div class="card"><div class="ic">🔍</div><h3>Deep research</h3><p>Ground answers in live web sources with a research digest you can verify yourself.</p></div>
+      <div class="card"><div class="ic">🎬</div><h3>Watch tab</h3><p>Stream free movies and anime with quality, subtitles and dub switching — built right into the sidebar.</p></div>
       <div class="card"><div class="ic">🐙</div><h3>GitHub on autopilot</h3><p>The AI can create repos, push your sandbox files, and publish releases with APK assets — straight from chat.</p></div>
     </div>
   </div>
@@ -244,7 +280,7 @@
   <div class="container">
     <span class="sec-label">Free models</span>
     <h2>Big models. Zero cost.</h2>
-    <p class="lead">One free OpenCode Zen key unlocks Auto mode's model routing. Big Pickle gives you a 200K context window — the largest free anywhere.</p>
+    <p class="lead">One free OpenCode Zen key unlocks Auto mode's model routing. Big Pickle gives you a 200K context window — the largest free anywhere. The model list syncs live with your key.</p>
     <div class="model-strip">
       <span class="chip"><b>Big Pickle</b> 200K ctx — code &amp; agentic</span>
       <span class="chip"><b>DeepSeek V4 Flash</b> — chat &amp; images</span>
@@ -252,39 +288,94 @@
       <span class="chip"><b>Tencent Hunyuan 3</b> — reasoning</span>
       <span class="chip"><b>Llama 4 Maverick / Scout</b></span>
       <span class="chip"><b>Pollinations</b> — free images</span>
-      <span class="chip"><b>NVIDIA + ElevenLabs</b> — video</span>
+      <span class="chip"><b>OpenRouter</b> — 400+ community models</span>
+      <span class="chip"><b>NVIDIA + ElevenLabs</b> — video &amp; voice</span>
     </div>
   </div>
-</section>  <section id="api-key" class="reveal">
-    <div class="container">
-      <span class="sec-label">API key</span>
-      <h2>One free key. Every model.</h2>
-      <p class="lead">Zenbox runs on the OpenCode Zen gateway — one free API key unlocks all of Auto mode. Big Pickle (200K context), DeepSeek V4 Flash, Nemotron 3 Ultra, and more. No credits, no card, no catch.</p>
-      <div class="tiers">
-        <div class="tier medium"><div class="name">1 · Sign up</div><div class="sig">Free, takes 30 seconds</div><p>Go to opencode.ai/auth and create an account. No credit card needed — the free tier is genuinely free.</p></div>
-        <div class="tier high"><div class="name">2 · Copy your key</div><div class="sig">One key, all models</div><p>After signing up, copy your API key from the dashboard. It starts with opencode-.</p></div>
-        <div class="tier ultra"><div class="name">3 · Paste it in Zenbox</div><div class="sig">Settings → OpenCode Zen</div><p>Open Zenbox, go to Settings, and paste your key into the OpenCode Zen field. Done — Auto mode works instantly.</p></div>
-      </div>
-      <div style="margin-top: 36px; text-align: center;">
-        <a class="btn btn-primary" href="https://opencode.ai/auth" target="_blank" rel="noopener" style="font-size: 17px; padding: 16px 36px;">
-          Get your free API key →
-        </a>
-        <p style="margin-top: 14px; color: var(--muted); font-size: 13px;">Free tier models cost nothing · Big Pickle, DeepSeek V4 Flash, Nemotron 3 Ultra and more</p>
-      </div>
-    </div>
-  </section>
+</section>
 
-  <section id="labs" class="reveal">
-    <div class="container cta">
-      <span class="sec-label">Get started</span>
-      <h2>One key. All free AI.</h2>
-      <p class="sub">Grab your free OpenCode Zen key — paste it into Zenbox once and every model works. No credits, no limits, no catch.</p>
+<section id="api-key" class="reveal" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="container">
+    <span class="sec-label">The one key</span>
+    <h2>One free key. Every model.</h2>
+    <p class="lead">Zenbox runs on the OpenCode Zen gateway — one free API key unlocks all of Auto mode. Big Pickle (200K context), DeepSeek V4 Flash, Nemotron 3 Ultra, and more. No credits, no card, no catch.</p>
+    <div class="tiers">
+      <div class="tier medium"><div class="name">1 · Sign up</div><div class="sig">Free, takes 30 seconds</div><p>Go to opencode.ai/auth and create an account. No credit card needed — the free tier is genuinely free.</p></div>
+      <div class="tier high"><div class="name">2 · Copy your key</div><div class="sig">One key, all models</div><p>After signing up, copy your API key from the dashboard. It starts with opencode-.</p></div>
+      <div class="tier ultra"><div class="name">3 · Paste it in Zenbox</div><div class="sig">Settings → OpenCode Zen</div><p>Open Zenbox, go to Settings, and paste your key into the OpenCode Zen field. Done — Auto mode works instantly.</p></div>
     </div>
-  </section>
+    <div style="margin-top: 36px; text-align: center;">
+      <a class="btn btn-primary" href="https://opencode.ai/auth" target="_blank" rel="noopener" style="font-size: 17px; padding: 16px 36px;">
+        Get your free API key →
+      </a>
+      <p style="margin-top: 14px; color: var(--muted); font-size: 13px;">Free tier models cost nothing · Big Pickle, DeepSeek V4 Flash, Nemotron 3 Ultra and more</p>
+    </div>
+  </div>
+</section>
+
+<section id="keys" class="reveal">
+  <div class="container">
+    <span class="sec-label">Optional free keys</span>
+    <h2>Four more free keys. All optional.</h2>
+    <p class="lead">The OpenCode Zen key alone powers everything in Auto mode. Add any of these free keys in Settings → Models &amp; keys to unlock extra providers — video generation, studio voices, 400+ community models.</p>
+    <div class="grid-4">
+      <div class="card or">
+        <div class="ic">🟣</div>
+        <h3>OpenRouter</h3>
+        <p>One key, 400+ models — community releases, uncensored finetunes, and providers Zen doesn't route to. The escape hatch for any model.</p>
+        <span class="key">openrouter-… (Settings → OpenRouter)</span>
+        <a class="link" href="https://openrouter.ai/keys" target="_blank" rel="noopener">Get a free key →</a>
+      </div>
+      <div class="card nv">
+        <div class="ic">🟦</div>
+        <h3>NVIDIA build</h3>
+        <p>Free hosted inference for text-to-video and image-to-video — Wan 2.2, Hunyuan Video, Kimi K2 and more. Turn prompts into real clips.</p>
+        <span class="key">NVIDIA_API_KEY (Settings → NVIDIA)</span>
+        <a class="link" href="https://build.nvidia.com" target="_blank" rel="noopener">Get a free key →</a>
+      </div>
+      <div class="card ela">
+        <div class="ic">🎙️</div>
+        <h3>ElevenLabs</h3>
+        <p>Studio-grade text-to-speech — natural voices for narration, voiceovers and reading responses out loud. Free tier included.</p>
+        <span class="key">ELEVENLABS_API_KEY (Settings → ElevenLabs)</span>
+        <a class="link" href="https://elevenlabs.io" target="_blank" rel="noopener">Get a free key →</a>
+      </div>
+      <div class="card hf">
+        <div class="ic">🤗</div>
+        <h3>Hugging Face</h3>
+        <p>Open-source models with free inference tokens — thousands of community models, embeddings and image pipelines.</p>
+        <span class="key">HUGGINGFACE_API_KEY (Settings → Hugging Face)</span>
+        <a class="link" href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">Get a free key →</a>
+      </div>
+    </div>
+    <p style="margin-top: 30px; text-align: center; color: var(--muted); font-size: 13.5px;">
+      All five keys live in one place: <b style="color: var(--text);">Settings → Models &amp; keys</b>. Add one or add them all — each lights up instantly.
+    </p>
+  </div>
+</section>
+
+<section id="labs" class="reveal">
+  <div class="container cta">
+    <span class="sec-label">Get started</span>
+    <h2>One key. All free AI.</h2>
+    <p class="sub">Grab your free OpenCode Zen key — paste it into Zenbox once and every model works. Add OpenRouter, NVIDIA, ElevenLabs or Hugging Face for even more. No credits, no limits, no catch.</p>
+    <div class="hero-ctas" style="justify-content: center;">
+      <a class="btn btn-primary" href="https://opencode.ai/auth" target="_blank" rel="noopener">Get your free API key →</a>
+      <a class="btn btn-ghost" href="#keys">Explore all keys</a>
+    </div>
+  </div>
+</section>
 
 <footer>
   <div class="container">
     <div class="logo"><span class="logo-mark">Z</span>ZENBOX</div>
+    <div class="foot-links">
+      <a href="#features">Features</a>
+      <a href="#tiers">Tiers</a>
+      <a href="#models">Models</a>
+      <a href="#keys">All free keys</a>
+      <a href="https://lorenzzhhz.github.io/zenbox-site/fb/" target="_blank" rel="noopener">Control &amp; Facebook highlights</a>
+    </div>
     Free-model AI studio · chat, code, images, video, sandbox, research
     <div style="margin-top:6px; font-size:12px;">Not affiliated with the model providers. All models are free-tier.</div>
   </div>

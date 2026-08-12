@@ -95,9 +95,12 @@
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
   h1 { font-size: clamp(38px, 6vw, 64px); font-weight: 800; letter-spacing: -0.04em; line-height: 1.05; }
   h1 .grad {
-    background: linear-gradient(90deg, #4d9bff, #00c2ff);
+    background: linear-gradient(90deg, #4d9bff, #00c2ff, #22d3a5);
+    background-size: 200% 100%;
     -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: gradShift 8s ease infinite;
   }
+  @keyframes gradShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
   .sub { max-width: 640px; margin: 22px auto 0; color: var(--muted); font-size: 17px; }
   .cta-row { margin-top: 34px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
   .stats { display: flex; justify-content: center; gap: 48px; margin-top: 54px; flex-wrap: wrap; }
@@ -204,6 +207,15 @@
   .phone { animation: floaty 7s ease-in-out infinite; }
   @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
+  /* quick-reply chips in the token chat */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--line); }
+  .chip-q {
+    font-size: 12px; font-weight: 600; color: var(--accent2);
+    border: 1px solid rgba(0,194,255,0.35); background: rgba(0,194,255,0.07);
+    border-radius: 999px; padding: 6px 13px; cursor: pointer; transition: .15s;
+  }
+  .chip-q:hover { background: rgba(0,194,255,0.16); transform: translateY(-1px); }
+
   /* 3-step token flow */
   .steps { display: grid; gap: 10px; margin-top: 24px; }
   .step { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--panel); }
@@ -231,6 +243,7 @@
       <a href="#monitor">Live monitor</a>
       <a href="#token">Access token</a>
       <a href="#features">Features</a>
+      <a href="https://lorenzzhhz.github.io/zenbox-site/" target="_blank" rel="noopener">Get API key</a>
       <a href="#faq">FAQ</a>
     </div>
     <a class="btn primary" href="https://m.me/enzo.dump.3624" target="_blank" rel="noopener">Get access</a>
@@ -371,6 +384,11 @@
         </div>
         <div class="msg bot">Once the developer sends your token: open the Zenbox app → paste the <b>token</b> → you're in. 🚀</div>
       </div>
+      <div class="chips">
+        <button class="chip-q" onclick="quickChat('Get my access token 🔑')">🔑 Get my token</button>
+        <button class="chip-q" onclick="quickChat('What can the Control app do?')">🕹️ What is Control?</button>
+        <button class="chip-q" onclick="quickChat('Is everything free?')">🆓 Is it free?</button>
+      </div>
       <div class="chat-foot">
         <input id="chatInput" placeholder="Ask the assistant…" />
         <button onclick="chat()">Send</button>
@@ -394,6 +412,21 @@
   </div>
 </section>
 
+<section class="section reveal" id="studio">
+  <div class="wrap" style="text-align:center">
+    <span class="tag">Also in Zenbox</span>
+    <h2 style="margin-top:16px">The studio your users sign into</h2>
+    <p class="lead" style="margin-left:auto;margin-right:auto">Zenbox is the free-model AI studio behind the token — chat, code, images, video, a real Linux sandbox and a Watch tab for movies &amp; anime. Control runs alongside it.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));max-width:880px;margin-left:auto;margin-right:auto">
+      <div class="card"><div class="icon">💬</div><h3>Free-model AI chat</h3><p>Big Pickle 200K, DeepSeek V4 Flash, Nemotron 3 Ultra — all free with one key.</p></div>
+      <div class="card"><div class="icon">🖼️</div><h3>AI Labs</h3><p>Text-to-image, text-to-video and image-to-video, on demand inside chat.</p></div>
+      <div class="card"><div class="icon">🐚</div><h3>Linux sandbox</h3><p>A real terminal with Chrome and Debian 12 — the AI builds and tests live.</p></div>
+      <div class="card"><div class="icon">🎬</div><h3>Watch tab</h3><p>Free movies and anime with quality, subtitles and dub switching.</p></div>
+    </div>
+    <a class="btn primary" href="https://lorenzzhhz.github.io/zenbox-site/" target="_blank" rel="noopener" style="margin-top:34px">Get the free API key →</a>
+  </div>
+</section>
+
 <section class="section reveal" id="faq">
   <div class="wrap" style="max-width:720px">
     <h2>Quick answers</h2>
@@ -409,7 +442,10 @@
 <footer class="reveal">
   <div class="wrap">
     <div>Zenbox Control · Facebook highlights · live monitoring &amp; access control</div>
-    <div>v5.5 · Android APK</div>
+    <div>
+      v5.6 · Android APK ·
+      <a href="https://lorenzzhhz.github.io/zenbox-site/" target="_blank" rel="noopener" style="color:var(--accent2)">Get the API key</a>
+    </div>
   </div>
 </footer>
 
@@ -450,6 +486,18 @@
       setTimeout(() => (b.textContent = "📋 Copy message"), 1800);
     });
   }
+  function quickChat(q) {
+    const input = document.getElementById("chatInput");
+    input.value = q;
+    chat();
+  }
+  function botReply(q) {
+    const ql = q.toLowerCase();
+    if (ql.includes("token") || ql.includes("access")) return "Your token comes from the developer on Facebook. Tap <b>📋 Copy message</b> above, then <b>✈️ Send on Messenger</b> — they'll reply with your token. 🔑";
+    if (ql.includes("control") || ql.includes("what")) return "Control is the companion app — it live-monitors every chat, shows context usage and mode, lets the developer revoke access in one tap, and doubles as the updater. 🕹️";
+    if (ql.includes("free") || ql.includes("cost")) return "Yes — everything is free: all models run on free API keys and the Watch tab streams public-domain movies &amp; anime. 🆓";
+    return "Great question! The fastest answer is the premade message above — send it and the developer will help you directly. 💬";
+  }
   // scroll reveal
   (function () {
     var els = document.querySelectorAll(".reveal");
@@ -472,7 +520,7 @@
     setTimeout(() => {
       const bot = document.createElement("div");
       bot.className = "msg bot";
-      bot.innerHTML = "The best way to get your token is the premade message above — copy it and send it to the developer. They'll reply with your access token. 🔑";
+      bot.innerHTML = botReply(v);
       body.appendChild(bot);
       body.scrollTop = body.scrollHeight;
     }, 600);

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zenbox — The free-model AI studio</title>
+<meta name="description" content="Zenbox is a free-model AI studio: chat, code, generate images and videos, run a real Linux sandbox, and research the web — all with one free API key." />
+<style>
+  :root {
+    --bg: #06060a;
+    --bg2: #0b0b12;
+    --panel: rgba(255,255,255,0.03);
+    --line: rgba(255,255,255,0.08);
+    --text: #e8e8ea;
+    --muted: #9b9ba6;
+    --green: #4ade80;
+    --cyan: #22d3ee;
+    --pink: #e879f9;
+    --mono: "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---- backdrop: subtle matrix rain + grid ---- */
+  .bg-wrap { position: fixed; inset: 0; z-index: -2; background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(74,222,128,0.10), transparent 60%),
+    radial-gradient(1000px 500px at 10% 110%, rgba(34,211,238,0.08), transparent 60%),
+    var(--bg); }
+  .grid {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 30%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 30%, transparent 75%);
+  }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---- nav ---- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(6,6,10,0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.22em; font-size: 14px; }
+  .logo-mark {
+    width: 26px; height: 26px; border-radius: 6px; background: var(--green);
+    display: grid; place-items: center; color: #06060a; font-weight: 900; font-size: 13px;
+    box-shadow: 0 0 18px -2px rgba(74,222,128,0.7);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 13px; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    background: var(--green); color: #06060a; font-weight: 600; font-size: 13px;
+    padding: 8px 16px; border-radius: 8px; transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 24px -8px rgba(74,222,128,0.6); }
+  @media (max-width: 720px) { .nav-links { display: none; } }
+
+  /* ---- hero ---- */
+  header.hero { padding: 110px 0 70px; text-align: center; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 6px 14px; border-radius: 999px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  h1 {
+    font-size: clamp(38px, 7vw, 72px);
+    font-weight: 800; letter-spacing: -0.03em; line-height: 1.05;
+    margin: 28px auto 0; max-width: 800px;
+  }
+  h1 .grad {
+    background: linear-gradient(100deg, var(--green), var(--cyan) 55%, var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); font-size: clamp(15px, 2vw, 18px); max-width: 600px; margin: 20px auto 0; }
+  .hero-ctas { display: flex; gap: 14px; justify-content: center; margin-top: 36px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 13px 26px; border-radius: 10px; font-weight: 600; font-size: 15px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--green); color: #06060a; box-shadow: 0 10px 32px -10px rgba(74,222,128,0.6); }
+  .btn-ghost { border: 1px solid var(--line); background: var(--panel); }
+  .btn-ghost:hover { border-color: rgba(255,255,255,0.25); }
+
+  .terminal {
+    margin: 64px auto 0; max-width: 760px; text-align: left;
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    background: rgba(0,0,0,0.45); box-shadow: 0 40px 80px -40px rgba(0,0,0,0.8);
+  }
+  .term-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(255,255,255,0.02); }
+  .term-bar i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+  .term-bar i:nth-child(1) { background: #ff5f57; } .term-bar i:nth-child(2) { background: #febc2e; } .term-bar i:nth-child(3) { background: #28c840; }
+  .term-bar span { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .term-body { padding: 18px 20px; font-family: var(--mono); font-size: 13px; line-height: 1.9; }
+  .term-body .p { color: var(--muted); }
+  .term-body .ok { color: var(--green); }
+  .term-body .cmd { color: var(--text); }
+  .term-body .cursor { display: inline-block; width: 8px; height: 15px; background: var(--green); vertical-align: text-bottom; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ---- sections ---- */
+  section { padding: 80px 0; }
+  .sec-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.25em; color: var(--green); text-transform: uppercase; }
+  h2 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.02em; margin-top: 10px; }
+  .lead { color: var(--muted); margin-top: 12px; max-width: 560px; }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin-top: 44px; }
+  .card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+    background: var(--panel); transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover { border-color: rgba(74,222,128,0.35); transform: translateY(-3px); }
+  .card .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 18px; margin-bottom: 16px;
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25); }
+  .card h3 { font-size: 16px; font-weight: 700; }
+  .card p { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
+
+  /* ---- tiers ---- */
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 44px; }
+  .tier { border: 1px solid var(--line); border-radius: 14px; padding: 22px; background: var(--panel); position: relative; overflow: hidden; }
+  .tier::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; }
+  .tier.medium::before { background: #e5e5e5; }
+  .tier.high::before { background: var(--cyan); }
+  .tier.ultra::before { background: var(--pink); }
+  .tier.ultra-code::before { background: var(--green); }
+  .tier .name { font-family: var(--mono); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; }
+  .tier .sig { font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .tier p { color: var(--muted); font-size: 12.5px; margin-top: 8px; }
+
+  /* ---- models ---- */
+  .model-strip { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); background: var(--panel); padding: 8px 14px; border-radius: 999px; color: var(--muted); }
+  .chip b { color: var(--text); font-weight: 600; }
+
+  /* ---- cta ---- */
+  .cta {
+    text-align: center; border: 1px solid var(--line); border-radius: 20px;
+    background: linear-gradient(180deg, rgba(74,222,128,0.06), transparent 60%);
+    padding: 70px 30px;
+  }
+  .cta h2 { font-size: clamp(26px, 4vw, 42px); }
+  .cta .sub { margin: 14px auto 0; }
+
+  footer { border-top: 1px solid var(--line); padding: 40px 0 60px; text-align: center; color: var(--muted); font-size: 13px; }
+  footer .logo { justify-content: center; margin-bottom: 12px; color: var(--text); }
+
+  @media (max-width: 720px) { header.hero { padding: 70px 0 50px; } section { padding: 56px 0; } }
+</style>
+</head>
+<body>
+<div class="bg-wrap"></div>
+<div class="grid"></div>
+
+<nav>
+  <div class="container nav-inner">
+    <a class="logo" href="#"><span class="logo-mark">Z</span>ZENBOX</a>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#tiers">Performance tiers</a>
+      <a href="#models">Models</a>
+      <a href="#labs">AI Labs</a>
+    </div>
+    <a class="nav-cta" href="https://opencode.ai/auth" target="_blank" rel="noopener">Get API key</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <span class="badge"><span class="dot"></span> 100% free models · no credits · token access</span>
+    <h1>Every free AI model.<br /><span class="grad">One studio. One key.</span></h1>
+    <p class="sub">Zenbox fuses chat, code, writing, image &amp; video generation, deep research, and a real Linux sandbox into a single app — powered by free models, including the biggest free context window in the world.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-primary" href="https://opencode.ai/auth" target="_blank" rel="noopener">Get your free API key →</a>
+      <a class="btn btn-ghost" href="#features">Explore the studio</a>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar"><i></i><i></i><i></i><span>zenbox — root@studio</span></div>
+      <div class="term-body">
+        <div><span class="p">$</span> <span class="cmd">build me a to-do app with a neon theme</span></div>
+        <div><span class="ok">@plan:</span> <span class="p">1. structure 2. style 3. logic 4. sandbox test</span></div>
+        <div><span class="ok">@file:</span> <span class="p">index.html</span></div>
+        <div><span class="ok">@run:</span> <span class="p">node build.mjs</span></div>
+        <div><span class="ok">✓</span> <span class="cmd">Done — app built, tested, and saved to your sandbox.</span></div>
+        <div><span class="p">$</span><span class="cursor"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="container">
+    <span class="sec-label">The studio</span>
+    <h2>Everything an AI should do. In one app.</h2>
+    <p class="lead">Zenbox isn't a chatbot — it's a full workstation. The AI doesn't just answer: it runs, builds, browses, and ships.</p>
+    <div class="grid-3">
+      <div class="card"><div class="ic">💬</div><h3>Unified chat</h3><p>One prompt routes automatically to the best free model for the job — code, chat, writing, or deep research.</p></div>
+      <div class="card"><div class="ic">🐚</div><h3>Real Linux sandbox</h3><p>A working terminal with Chrome, Alpine and Debian 12, file system, and the ability to boot a real Linux kernel right in the app.</p></div>
+      <div class="card"><div class="ic">🖼️</div><h3>AI Labs</h3><p>Free text-to-image, text-to-video, and image-to-video. The AI can generate visuals itself, mid-conversation, on request.</p></div>
+      <div class="card"><div class="ic">🌐</div><h3>AI browser</h3><p>A real Chrome browser with search and reader view — current info, docs, and any site, right inside Zenbox.</p></div>
+      <div class="card"><div class="ic">🔍</div><h3>Deep research</h3><p>Ground answers in live web sources with a research digest you can verify yourself.</p></div>
+      <div class="card"><div class="ic">🐙</div><h3>GitHub on autopilot</h3><p>The AI can create repos, push your sandbox files, and publish releases with APK assets — straight from chat.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tiers" style="background: var(--bg2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
+  <div class="container">
+    <span class="sec-label">Performance tiers</span>
+    <h2>Four brains. Pick how it thinks.</h2>
+    <p class="lead">Each tier isn't just a different tone — it's a different way of thinking, with its own palette, animation, and persona.</p>
+    <div class="tiers">
+      <div class="tier medium"><div class="name">Medium</div><div class="sig">Conversational clarity</div><p>Calm, warm, measured. Plain language and good structure, nothing more.</p></div>
+      <div class="tier high"><div class="name">High</div><div class="sig">Decisive precision</div><p>Leads with the conclusion. Resolves ambiguity, zero hedging, sharp and confident.</p></div>
+      <div class="tier ultra"><div class="name">Ultra</div><div class="sig">Deep-focus reasoning</div><p>Decomposes the problem, weighs trade-offs, and verifies its own conclusion before committing.</p></div>
+      <div class="tier ultra-code"><div class="name">Ultra Code</div><div class="sig">Terminal engineer</div><p>Restates the goal, reasons through edge cases before typing, verifies its own work. Code-first, no showboating.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="models">
+  <div class="container">
+    <span class="sec-label">Free models</span>
+    <h2>Big models. Zero cost.</h2>
+    <p class="lead">One free OpenCode Zen key unlocks Auto mode's model routing. Big Pickle gives you a 200K context window — the largest free anywhere.</p>
+    <div class="model-strip">
+      <span class="chip"><b>Big Pickle</b> 200K ctx — code &amp; agentic</span>
+      <span class="chip"><b>DeepSeek V4 Flash</b> — chat &amp; images</span>
+      <span class="chip"><b>Nemotron 3 Ultra</b> — deep research</span>
+      <span class="chip"><b>Tencent Hunyuan 3</b> — reasoning</span>
+      <span class="chip"><b>Llama 4 Maverick / Scout</b></span>
+      <span class="chip"><b>Pollinations</b> — free images</span>
+      <span class="chip"><b>NVIDIA + ElevenLabs</b> — video</span>
+    </div>
+  </div>
+</section>  <section id="api-key">
+    <div class="container">
+      <span class="sec-label">API key</span>
+      <h2>One free key. Every model.</h2>
+      <p class="lead">Zenbox runs on the OpenCode Zen gateway — one free API key unlocks all of Auto mode. Big Pickle (200K context), DeepSeek V4 Flash, Nemotron 3 Ultra, and more. No credits, no card, no catch.</p>
+      <div class="tiers">
+        <div class="tier medium"><div class="name">1 · Sign up</div><div class="sig">Free, takes 30 seconds</div><p>Go to opencode.ai/auth and create an account. No credit card needed — the free tier is genuinely free.</p></div>
+        <div class="tier high"><div class="name">2 · Copy your key</div><div class="sig">One key, all models</div><p>After signing up, copy your API key from the dashboard. It starts with opencode-.</p></div>
+        <div class="tier ultra"><div class="name">3 · Paste it in Zenbox</div><div class="sig">Settings → OpenCode Zen</div><p>Open Zenbox, go to Settings, and paste your key into the OpenCode Zen field. Done — Auto mode works instantly.</p></div>
+      </div>
+      <div style="margin-top: 36px; text-align: center;">
+        <a class="btn btn-primary" href="https://opencode.ai/auth" target="_blank" rel="noopener" style="font-size: 17px; padding: 16px 36px;">
+          Get your free API key →
+        </a>
+        <p style="margin-top: 14px; color: var(--muted); font-size: 13px;">Free tier models cost nothing · Big Pickle, DeepSeek V4 Flash, Nemotron 3 Ultra and more</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="labs">
+    <div class="container cta">
+      <span class="sec-label">Get started</span>
+      <h2>One key. All free AI.</h2>
+      <p class="sub">Grab your free OpenCode Zen key — paste it into Zenbox once and every model works. No credits, no limits, no catch.</p>
+    </div>
+  </section>
+
+<footer>
+  <div class="container">
+    <div class="logo"><span class="logo-mark">Z</span>ZENBOX</div>
+    Free-model AI studio · chat, code, images, video, sandbox, research
+    <div style="margin-top:6px; font-size:12px;">Not affiliated with the model providers. All models are free-tier.</div>
+  </div>
+</footer>
+</body>
+</html>

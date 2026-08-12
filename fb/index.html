@@ -197,6 +197,20 @@
   .bubble-panel.open { display: block; animation: pop .22s ease; }
   @keyframes pop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
 
+  /* scroll reveal */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease, transform .6s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  .phone { animation: floaty 7s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* 3-step token flow */
+  .steps { display: grid; gap: 10px; margin-top: 24px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: var(--panel); }
+  .step .n { width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; }
+  .step b { display: block; font-size: 14px; }
+  .step p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
   footer { border-top: 1px solid var(--line); padding: 36px 0 80px; color: var(--muted); font-size: 13px; }
   footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
   .tag { font-size: 11px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; color: var(--muted); }
@@ -223,7 +237,7 @@
   </div>
 </nav>
 
-<header class="hero" id="top">
+<header class="hero reveal in" id="top">
   <div class="wrap">
     <span class="chip"><span class="dot"></span> Facebook highlights · live control center</span>
     <h1>See every chat.<br><span class="grad">Control every account.</span></h1>
@@ -245,7 +259,7 @@
   </div>
 </header>
 
-<section class="section" id="monitor">
+<section class="section reveal" id="monitor">
   <div class="wrap split">
     <div>
       <span class="tag">Live monitor</span>
@@ -317,22 +331,27 @@
   </div>
 </section>
 
-<section class="section" id="token">
+<section class="section reveal" id="token">
   <div class="wrap split">
     <div>
       <span class="tag">Access token</span>
       <h2 style="margin-top:16px">No passwords. Just a token.</h2>
       <p class="lead">
-        Signing in is one line: your <b>username</b> plus an <b>access token</b>
-        issued by the developer on <a href="https://www.facebook.com/enzo.dump.3624" target="_blank" rel="noopener">Facebook</a>.
-        The assistant bubble below gives you a premade
-        message you can send to get your token instantly — copy it, paste it,
-        done.
+        Signing in is one line: <b>paste your access token</b> and you're in —
+        no username, no email, no password. Tokens are issued by the developer
+        on <a href="https://www.facebook.com/enzo.dump.3624" target="_blank" rel="noopener">Facebook</a>.
+        The assistant below has a premade message that gets you a token
+        instantly — copy it, send it, done.
       </p>
       <div class="check-list">
-        <div class="check"><b>Username + token only</b> — no email, no password, no OTP.</div>
+        <div class="check"><b>Token-only login</b> — the token IS the login. No email, no password, no OTP.</div>
         <div class="check"><b>Profile link (optional)</b> — add your account URL so the developer knows who's in.</div>
         <div class="check"><b>Instant revoke</b> — the developer can cut access from the Control app anytime.</div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><div><b>Copy the message</b><p>The premade request is ready — one tap copies it.</p></div></div>
+        <div class="step"><span class="n">2</span><div><b>Send it on Messenger</b><p>One tap opens the chat with the developer — just paste and send.</p></div></div>
+        <div class="step"><span class="n">3</span><div><b>Paste your token</b><p>When they reply, paste the token into the app. You're in. 🚀</p></div></div>
       </div>
     </div>
     <div class="chat" id="gettoken">
@@ -350,7 +369,7 @@
           <a class="copy" href="https://m.me/enzo.dump.3624" target="_blank" rel="noopener">✈️ Send on Messenger</a>
           <button class="copy" onclick="copyPremade()">📋 Copy message</button>
         </div>
-        <div class="msg bot">Once the developer sends your token: open the Zenbox app → enter your <b>username</b> + the <b>token</b> → you're in. 🚀</div>
+        <div class="msg bot">Once the developer sends your token: open the Zenbox app → paste the <b>token</b> → you're in. 🚀</div>
       </div>
       <div class="chat-foot">
         <input id="chatInput" placeholder="Ask the assistant…" />
@@ -360,7 +379,7 @@
   </div>
 </section>
 
-<section class="section" id="features">
+<section class="section reveal" id="features">
   <div class="wrap">
     <h2>Everything in the Control app</h2>
     <p class="lead">A pure control center — plus it doubles as the updater that keeps your app current.</p>
@@ -375,7 +394,7 @@
   </div>
 </section>
 
-<section class="section" id="faq">
+<section class="section reveal" id="faq">
   <div class="wrap" style="max-width:720px">
     <h2>Quick answers</h2>
     <div class="grid" style="grid-template-columns:1fr">
@@ -387,10 +406,10 @@
   </div>
 </section>
 
-<footer>
+<footer class="reveal">
   <div class="wrap">
     <div>Zenbox Control · Facebook highlights · live monitoring &amp; access control</div>
-    <div>v5.3 · Android APK</div>
+    <div>v5.5 · Android APK</div>
   </div>
 </footer>
 
@@ -409,7 +428,7 @@
         <button class="copy" onclick="copyPremadeBubble()">📋 Copy message</button>
         <a class="copy" href="https://m.me/enzo.dump.3624" target="_blank" rel="noopener" style="text-decoration:none">✈️ Send on Messenger</a>
       </div>
-      <div class="msg bot">Then open the app and sign in with <b>username + token</b>. That's it! 🚀</div>
+      <div class="msg bot">Then open the app and paste your <b>token</b>. That's it! 🚀</div>
     </div>
   </div>
 </div>
@@ -431,6 +450,15 @@
       setTimeout(() => (b.textContent = "📋 Copy message"), 1800);
     });
   }
+  // scroll reveal
+  (function () {
+    var els = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) { els.forEach(function (el) { el.classList.add("in"); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  })();
   function chat() {
     const input = document.getElementById("chatInput");
     const body = document.getElementById("chatBody");
